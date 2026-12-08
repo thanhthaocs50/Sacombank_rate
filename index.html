@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LãiSmart × Sacombank — Phân tích tài chính</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='32' fill='%230F3867'/><text x='32' y='44' font-family='Georgia,serif' font-size='40' font-weight='bold' fill='white' text-anchor='middle'>S</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&family=Cormorant+Garamond:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" rel="stylesheet">
+</head>
+<body>
+
+  <!-- ══ TOPBAR ══ -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="logo-img">
+        <img src="logo.png" alt="Sacombank Logo" height="32">
+      </div>
+      <div class="brand-divider-line"></div>
+      <div class="brand-block">
+        <span class="brand-laismart">LaiSmart</span>
+        <span class="brand-sub">FINANCIAL ANALYSIS PLATFORM</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="live-pill"><span class="live-dot"></span> LIVE</div>
+      <div class="topbar-clock" id="topbar-clock">--:--:--</div>
+    </div>
+  </header>
+
+  <!-- ══ MAIN 3-COLUMN GRID ══ -->
+  <main class="main-grid">
+
+    <!-- ══════ COL 1: LEFT SIDEBAR ══════ -->
+    <aside class="sidebar">
+
+      <!-- Tab toggle -->
+      <div class="tab-row">
+        <button class="tab-btn" id="tab-deposit" onclick="switchProduct('deposit')">Tiền Gửi</button>
+        <button class="tab-btn active" id="tab-loan" onclick="switchProduct('loan')">Cho Vay</button>
+      </div>
+
+      <!-- ── DEPOSIT FORM ── -->
+      <div class="product-form hidden" id="form-deposit">
+
+        <div class="field-group">
+          <label class="field-label">SỐ TIỀN GỬI</label>
+          <div class="input-row">
+            <input type="text" id="dep-amount" class="field-input" placeholder="100,000,000"
+              oninput="handleMoneyInput(this)" data-raw="100000000">
+            <span class="input-unit">đ</span>
+          </div>
+          <div class="quick-chips">
+            <button onclick="setQuickValue('dep-amount',10000000)">10tr</button>
+            <button onclick="setQuickValue('dep-amount',50000000)">50tr</button>
+            <button onclick="setQuickValue('dep-amount',100000000)">100tr</button>
+            <button onclick="setQuickValue('dep-amount',500000000)">500tr</button>
+            <button onclick="setQuickValue('dep-amount',1000000000)">1 tỷ</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">LÃI SUẤT / NĂM</label>
+          <div class="input-row">
+            <input type="number" id="dep-rate" class="field-input" value="6.5" step="0.1" min="0" max="30" oninput="calcAll()">
+            <span class="input-unit">%</span>
+          </div>
+          <div class="quick-chips">
+            <button onclick="setQuickRate('dep-rate',5)">5%</button>
+            <button onclick="setQuickRate('dep-rate',6.5)" class="active">6.5%</button>
+            <button onclick="setQuickRate('dep-rate',8)">8%</button>
+            <button onclick="setQuickRate('dep-rate',8.8)">8.8%</button>
+            <button onclick="setQuickRate('dep-rate',9)">9%</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">KỲ HẠN</label>
+          <div class="input-row">
+            <input type="number" id="dep-months" class="field-input" value="12" step="1" min="1" max="360" oninput="calcAll()">
+            <span class="input-unit">tháng</span>
+          </div>
+          <div class="quick-chips">
+            <button onclick="setQuickMonths('dep-months',1)">1th</button>
+            <button onclick="setQuickMonths('dep-months',3)">3th</button>
+            <button onclick="setQuickMonths('dep-months',6)">6th</button>
+            <button onclick="setQuickMonths('dep-months',12)" class="active">12th</button>
+            <button onclick="setQuickMonths('dep-months',24)">24th</button>
+            <button onclick="setQuickMonths('dep-months',36)">36th</button>
+          </div>
+        </div>
+
+        <!-- Deposit Summary -->
+        <div class="summary-box">
+          <div class="summary-row"><span>Số tiền gốc</span><span id="dep-principal" class="val">--</span></div>
+          <div class="summary-row"><span>Lãi nhận được</span><span id="dep-interest" class="val green">--</span></div>
+          <div class="summary-row"><span>Lãi mỗi tháng</span><span id="dep-monthly" class="val green">--</span></div>
+          <div class="summary-sep"></div>
+          <div class="summary-total-label">TỔNG NHẬN VỀ</div>
+          <div id="dep-total" class="summary-total green">--</div>
+          <div id="dep-badge" class="smart-badge">--</div>
+        </div>
+
+        <!-- Phân tầng tiết kiệm -->
+        <div class="tier-section">
+          <div class="tier-title"><i class="ti ti-stack-2"></i> PHÂN TẦNG TIẾT KIỆM</div>
+          <div id="tier-container"></div>
+          <div class="tier-add-row">
+            <button class="tier-add-btn" onclick="addTier()"><i class="ti ti-plus"></i> Thêm tầng</button>
+          </div>
+          <div class="summary-box" id="result-tiers" style="margin-top:12px;">
+            <div class="summary-total-label" style="margin-bottom:8px;">TỔNG HỢP TẤT CẢ CÁC TẦNG</div>
+            <div class="summary-row"><span>Số tiền gốc (tổng)</span><span id="tier-total-principal" class="val">--</span></div>
+            <div class="summary-row"><span>Lãi nhận (tổng)</span><span id="tier-total-interest" class="val green">--</span></div>
+            <div class="summary-row"><span>Lãi tb / tháng</span><span id="tier-total-monthly" class="val green">--</span></div>
+            <div class="summary-sep"></div>
+            <div class="summary-total-label">TỔNG NHẬN VỀ</div>
+            <div id="tier-total-receive" class="summary-total green">--</div>
+          </div>
+        </div>
+
+      </div><!-- /form-deposit -->
+
+      <!-- ── LOAN FORM ── -->
+      <div class="product-form" id="form-loan">
+
+        <div class="field-group">
+          <label class="field-label">SỐ TIỀN VAY</label>
+          <div class="input-row">
+            <input type="text" id="loan-amount" class="field-input" placeholder="20,000,000,000"
+              oninput="handleMoneyInput(this)" data-raw="20000000000">
+            <span class="input-unit">đ</span>
+          </div>
+          <div class="quick-chips">
+            <button onclick="setQuickValue('loan-amount',500000000)">500tr</button>
+            <button onclick="setQuickValue('loan-amount',1000000000)">1 tỷ</button>
+            <button onclick="setQuickValue('loan-amount',5000000000)">5 tỷ</button>
+            <button onclick="setQuickValue('loan-amount',12000000000)">12 tỷ</button>
+            <button onclick="setQuickValue('loan-amount',20000000000)" class="active">20 tỷ</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">LÃI SUẤT VAY / NĂM</label>
+          <div class="input-row">
+            <input type="number" id="loan-rate" class="field-input" value="6.1" step="0.1" min="0" max="50" oninput="calcAll()">
+            <span class="input-unit">%</span>
+          </div>
+          <div class="quick-chips">
+            <button onclick="setQuickRate('loan-rate',5)">5%</button>
+            <button onclick="setQuickRate('loan-rate',6.1)" class="active">6.1%</button>
+            <button onclick="setQuickRate('loan-rate',7)">7%</button>
+            <button onclick="setQuickRate('loan-rate',8)">8%</button>
+            <button onclick="setQuickRate('loan-rate',10)">10%</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">THỜI HẠN VAY (HỢP ĐỒNG)</label>
+          <div class="input-row">
+            <input type="number" id="loan-months" class="field-input" value="240" step="1" min="1" max="360" oninput="calcAll()">
+            <span class="input-unit">tháng</span>
+          </div>
+          <div class="quick-chips">
+            <button onclick="setQuickMonths('loan-months',60)">5 năm</button>
+            <button onclick="setQuickMonths('loan-months',120)">10 năm</button>
+            <button onclick="setQuickMonths('loan-months',180)">15 năm</button>
+            <button onclick="setQuickMonths('loan-months',240)" class="active">20 năm</button>
+            <button onclick="setQuickMonths('loan-months',300)">25 năm</button>
+          </div>
+          <div class="mode-toggle">
+            <button class="mode-btn active" id="mode-reducing" onclick="switchLoanMode('reducing')">Dư nợ giảm dần</button>
+            <button class="mode-btn" id="mode-flat" onclick="switchLoanMode('flat')">Cố định</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">THỜI HẠN TẤT TOÁN <span class="priority-tag">ƯU TIÊN</span></label>
+          <div class="input-row">
+            <input type="number" id="loan-settle" class="field-input" value="12" step="1" min="1" max="360" oninput="calcAll()">
+            <span class="input-unit">tháng</span>
+          </div>
+          <div class="quick-chips">
+            <button onclick="setQuickMonths('loan-settle',6)">6th</button>
+            <button onclick="setQuickMonths('loan-settle',12)" class="active">12th</button>
+            <button onclick="setQuickMonths('loan-settle',18)">18th</button>
+            <button onclick="setQuickMonths('loan-settle',24)">24th</button>
+            <button onclick="setQuickMonths('loan-settle',36)">36th</button>
+          </div>
+        </div>
+
+        <!-- Loan Summary -->
+        <div class="summary-box loan-summary">
+          <div class="summary-row"><span>Số tiền vay</span><span id="loan-principal" class="val">--</span></div>
+          <div class="summary-row"><span>Gốc/tháng (cố định)</span><span id="loan-monthly-principal" class="val">--</span></div>
+          <div class="summary-row"><span>Tổng lãi vay (đến tất toán)</span><span id="loan-interest" class="val red">--</span></div>
+          <div class="summary-row"><span>Dư nợ còn lại khi tất toán</span><span id="loan-remaining" class="val">--</span></div>
+          <div class="summary-sep"></div>
+          <div class="summary-total-label">TỔNG PHẢI TRẢ KHI TẤT TOÁN</div>
+          <div id="loan-total" class="summary-total red">--</div>
+          <button class="promo-btn"><i class="ti ti-tag"></i> Lãi suất ưu đãi ✓</button>
+        </div>
+
+        <!-- hidden fields for JS compat -->
+        <span id="loan-monthly" style="display:none"></span>
+        <span id="loan-summary-principal" style="display:none"></span>
+        <span id="loan-summary-monthly" style="display:none"></span>
+        <span id="loan-summary-interest" style="display:none"></span>
+        <span id="loan-summary-remaining" style="display:none"></span>
+        <span id="loan-summary-total" style="display:none"></span>
+        <span id="loan-badge" style="display:none"></span>
+
+      </div><!-- /form-loan -->
+
+    </aside>
+
+    <!-- ══════ COL 2: CENTER CONTENT ══════ -->
+    <section class="content">
+
+      <!-- Row A: 4 KPI Cards -->
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <div class="kpi-label">LỢI NHUẬN TIỀN GỬI</div>
+          <div class="kpi-value" id="kpi-dep-profit">--</div>
+          <div class="kpi-sub">Đến tháng tất toán</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">CHI PHÍ LÃI VAY</div>
+          <div class="kpi-value red" id="kpi-loan-cost">--</div>
+          <div class="kpi-sub">Lãi đã trả khi tất toán</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">CHÊNH LỆCH LÃI SUẤT</div>
+          <div class="kpi-value" id="kpi-spread">--</div>
+          <div class="kpi-sub">NIM Spread</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">LỢI NHUẬN RÒNG</div>
+          <div class="kpi-value blue" id="kpi-net-monthly">--</div>
+          <div class="kpi-sub">Thực nhận sau tất toán</div>
+        </div>
+      </div>
+
+      <!-- Row B: Breakeven Bar -->
+      <div class="breakeven-bar-card">
+        <div class="be-left">
+          <div class="be-label">ĐIỂM HÒA VỐN</div>
+          <div class="be-value" id="be-amount">--</div>
+        </div>
+        <div class="be-mid">
+          <div class="be-track">
+            <div class="be-fill" id="be-bar" style="width:0%"></div>
+          </div>
+          <div class="be-pct" id="be-pct">0% đạt mục tiêu</div>
+        </div>
+        <div class="be-right">
+          <div class="be-status" id="be-status">Đang tích lũy</div>
+        </div>
+      </div>
+
+      <!-- Row C: Chart -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <div class="chart-title">Phân tích chiến lược — Lãi gửi / Chi phí vay</div>
+          <div class="chart-legend">
+            <span class="leg-item"><span class="leg-dot" style="background:#1C6DD0"></span>Lãi gửi</span>
+            <span class="leg-item"><span class="leg-dot" style="background:#E8897F;"></span>Chi phí vay</span>
+            <span class="leg-item"><span class="leg-dot leg-sq" style="background:#C9A84C;"></span>Tất toán</span>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="growth-chart"></canvas>
+        </div>
+      </div>
+
+      <!-- Row D: 3 Compare Cards -->
+      <div class="compare-row">
+
+        <div class="cmp-card">
+          <div class="cmp-header green-h">TIỀN GỬI</div>
+          <div class="cmp-title">Tiết kiệm kỳ hạn</div>
+          <div class="cmp-line"><span>Số tiền</span><span id="cmp-dep-amount">--</span></div>
+          <div class="cmp-line"><span>Lãi suất</span><span id="cmp-dep-rate" class="green">--</span></div>
+          <div class="cmp-line"><span>Kỳ hạn</span><span id="cmp-dep-months">--</span></div>
+          <div class="cmp-line"><span>Lãi nhận</span><span id="cmp-dep-profit" class="green">--</span></div>
+        </div>
+
+        <div class="cmp-card">
+          <div class="cmp-header red-h">CHO VAY</div>
+          <div class="cmp-title">Vay tiêu dùng / SXKD</div>
+          <div class="cmp-line"><span>Số vay</span><span id="cmp-loan-amount">--</span></div>
+          <div class="cmp-line"><span>Lãi suất</span><span id="cmp-loan-rate" class="red">--</span></div>
+          <div class="cmp-line"><span>Kỳ hạn HĐ</span><span id="cmp-loan-months">--</span></div>
+          <div class="cmp-line"><span>Tổng lãi vay (đến tất toán)</span><span id="cmp-loan-monthly" class="red">--</span></div>
+        </div>
+
+        <div class="cmp-card">
+          <div class="cmp-header blue-h">HIỆU SUẤT</div>
+          <div class="cmp-title">Tổng quan hiệu quả</div>
+          <div class="cmp-line"><span>TB nhận/tháng</span><span id="perf-roi" class="blue">--</span></div>
+          <div class="cmp-line"><span>TB trả/tháng</span><span id="perf-roe" class="red">--</span></div>
+          <div class="cmp-line"><span>Lợi nhuận ròng/tháng</span><span id="perf-irr" class="blue">--</span></div>
+          <div class="cmp-line"><span>Lãi suất tối thiểu</span><span id="perf-npv" class="blue">-- <i class="ti ti-info-circle" style="font-size:11px;vertical-align:middle;"></i></span></div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ══════ COL 3: RIGHT PANEL ══════ -->
+    <aside class="right-panel">
+
+      <!-- Chỉ báo đầu tư -->
+      <div class="rp-block">
+        <div class="rp-title"><i class="ti ti-traffic-lights"></i> CHỈ BÁO ĐẦU TƯ</div>
+        <div class="tl-list">
+          <div class="tl-row" id="tl-red"><span class="tl-dot dot-red"></span><span>Lỗ — Chi phí vay &gt; Lãi gửi</span></div>
+          <div class="tl-row" id="tl-yellow"><span class="tl-dot dot-yellow"></span><span>Hòa vốn ±5%</span></div>
+          <div class="tl-row" id="tl-green"><span class="tl-dot dot-green"></span><span>Có lãi — Tiền gửi &gt; Chi vay</span></div>
+        </div>
+        <div class="tl-result" id="tl-status-box">--</div>
+      </div>
+
+      <!-- Kịch bản lãi suất -->
+      <div class="rp-block">
+        <div class="rp-title"><i class="ti ti-chart-arrows-vertical"></i> KỊCH BẢN LÃI SUẤT ±%</div>
+        <div id="scenarios"></div>
+      </div>
+
+      <!-- Thông tin liên hệ -->
+      <div class="rp-block" style="border-bottom:none;">
+        <div class="rp-title"><i class="ti ti-id-badge-2"></i> THÔNG TIN LIÊN HỆ</div>
+        <div class="contact-card">
+          <div class="contact-head">
+            <div class="contact-avatar">
+              <img src="anh.png" alt="Avatar" width="40" height="40">
+            </div>
+            <div>
+              <div class="contact-name">Hoàng Quỳnh Anh</div>
+              <div class="contact-role">Chuyên viên quan hệ khách hàng cá nhân</div>
+            </div>
+          </div>
+          <div class="contact-rows">
+            <div class="cd-row"><i class="ti ti-phone"></i><span>0915 233 225</span></div>
+            <div class="cd-row"><i class="ti ti-mail"></i><span>anhhq19977@sacombank.com</span></div>
+            <div class="cd-row"> <i class="ti ti-building-bank"></i><span>Ngân hàng Sacombank - Chi nhánh Đà Nẵng</span></div>  
+            <div class="cd-row"> <i class="ti ti-map-pin"></i><span>130A, 132 Bạch Đằng, Hải Châu, Đà Nẵng</span></div>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+
+  </main>
+
+  <!-- Mobile sticky -->
+  <div class="sticky-bar" id="sticky-bar">
+    <div class="sticky-info">
+      <span class="sticky-label">Lợi nhuận ròng/tháng</span>
+      <span class="sticky-value" id="sticky-net">--</span>
+    </div>
+    <button class="sticky-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})">Điều chỉnh ↑</button>
+  </div>
+
+  <!-- hidden compat IDs for original JS -->
+  <span id="dep-badge" style="display:none"></span>
+  <span id="smart-tip" style="display:none"></span>
+
+  <!-- ══ FOOTER ══ -->
+  <footer class="footer">
+    <span>Hoàng Quỳnh Anh - 0915 233 225</span>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
